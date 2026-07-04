@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="/css/profile.css">
+  <link rel="stylesheet" href="/css/responsiveLayout.css">
+  <link rel="stylesheet" href="/css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input
+        type="text"
+        name="keyword"
+        placeholder="Try searching Google, engineer, San Francisco..."
+        maxlength="40"
+      >
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item active">Profile</li>
+    </ul>
+  </div>
+
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="profile-topbar">
+    <h1>User Profile</h1>
+    <div class="profile-actions">
+      <button class="edit-btn" id="edit-btn" onclick="toggleEdit()">Edit</button>
+      <button class="save-btn" id="save-btn" onclick="saveProfile()" style="display:none;">Save</button>
+      <button class="cancel-btn" id="cancel-btn" onclick="cancelEdit()" style="display:none;">Cancel</button>
+    </div>
+  </div>
+
+  <div class="profile-sections">
+
+    <!-- PERSONAL DETAILS -->
+    <div class="profile-card">
+      <h2>Personal Details</h2>
+      <div class="fields-grid">
+        <div class="field">
+          <label>First Name</label>
+          <div class="field-value" id="view-first_name">N/A</div>
+          <input class="field-input" id="edit-first_name" value="" style="display:none;">
+        </div>
+
+        <div class="field">
+          <label>Last Name</label>
+          <div class="field-value" id="view-last_name">N/A</div>
+          <input class="field-input" id="edit-last_name" value="" style="display:none;">
+        </div>
+
+        <div class="field">
+          <label>Email</label>
+          <div class="field-value" id="view-email"><%= user?.email || "N/A" %></div>
+          <input class="field-input" id="edit-email" value="<%= user?.email || "" %>" style="display:none;">
+        </div>
+
+        <div class="field">
+          <label>Major</label>
+          <div class="field-value" id="view-major">N/A</div>
+          <input class="field-input" id="edit-major" value="" style="display:none;">
+        </div>
+
+        <div class="field">
+          <label>Year</label>
+          <div class="field-value" id="view-year">N/A</div>
+          <input class="field-input" id="edit-year" value="" style="display:none;">
+        </div>
+
+        <div class="field">
+          <label>GPA</label>
+          <div class="field-value" id="view-gpa">N/A</div>
+          <input class="field-input" id="edit-gpa" value="" style="display:none;">
+        </div>
+      </div>
+    </div>
+
+    <!-- ACADEMIC CHALLENGES -->
+    <div class="profile-card">
+      <h2>Academic Challenges</h2>
+      <div class="field">
+        <label>Describe your main academic challenges</label>
+        <div class="field-value" id="view-academic_challenges">N/A</div>
+        <textarea class="field-input" id="edit-academic_challenges" style="display:none;"></textarea>
+      </div>
+    </div>
+
+    <!-- INTERESTS -->
+    <div class="profile-card">
+      <h2>Interests</h2>
+      <div class="field">
+        <label>Academic and personal interests</label>
+        <div class="field-value" id="view-interests">N/A</div>
+        <textarea class="field-input" id="edit-interests" style="display:none;"></textarea>
+      </div>
+    </div>
+
+    <!-- CAREER ASPIRATIONS -->
+    <div class="profile-card">
+      <h2>Career Aspirations</h2>
+      <div class="field">
+        <label>Your career goals and aspirations</label>
+        <div class="field-value" id="view-career_aspirations">N/A</div>
+        <textarea class="field-input" id="edit-career_aspirations" style="display:none;"></textarea>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const currentUser = <%- JSON.stringify(user || null) %>;
+
+  const fields = [
+    "first_name",
+    "last_name",
+    "email",
+    "major",
+    "year",
+    "gpa",
+    "academic_challenges",
+    "interests",
+    "career_aspirations"
+  ];
+
+  let originalProfileData = {};
+
+  function setFieldValue(field, value) {
+    const safeValue = value ?? "N/A";
+    const inputValue = value ?? "";
+
+    const viewEl = document.getElementById("view-" + field);
+    const editEl = document.getElementById("edit-" + field);
+
+    if (viewEl) viewEl.textContent = safeValue;
+    if (editEl) editEl.value = inputValue;
+  }
+
+  async function loadProfile() {
+    if (!currentUser || !currentUser.id) return;
+
+    try {
+      const response = await fetch(`/api/profile/${currentUser.id}`);
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to load profile");
+      }
+
+      const profile = data.profileEntries || {};
+      originalProfileData = profile;
+
+      fields.forEach(field => {
+        setFieldValue(field, profile[field]);
+      });
+    } catch (error) {
+      console.error("Profile load error:", error);
+      alert("Could not load profile data.");
+    }
+  }
+
+  function toggleEdit() {
+    fields.forEach(field => {
+      const viewEl = document.getElementById("view-" + field);
+      const editEl = document.getElementById("edit-" + field);
+
+      if (viewEl) viewEl.style.display = "none";
+      if (editEl) editEl.style.display = "block";
+    });
+
+    document.getElementById("edit-btn").style.display = "none";
+    document.getElementById("save-btn").style.display = "inline-block";
+    document.getElementById("cancel-btn").style.display = "inline-block";
+  }
+
+  async function saveProfile() {
+    if (!currentUser || !currentUser.id) {
+      alert("You must be logged in.");
+      return;
+    }
+
+    const payload = {
+      userId: currentUser.id,
+      first_name: document.getElementById("edit-first_name").value.trim(),
+      last_name: document.getElementById("edit-last_name").value.trim(),
+      email: document.getElementById("edit-email").value.trim(),
+      major: document.getElementById("edit-major").value.trim(),
+      year: document.getElementById("edit-year").value.trim(),
+      gpa: parseFloat(document.getElementById("edit-gpa").value.trim()),
+      academic_challenges: document.getElementById("edit-academic_challenges").value.trim(),
+      interests: document.getElementById("edit-interests").value.trim(),
+      career_aspirations: document.getElementById("edit-career_aspirations").value.trim()
+    };
+
+    try {
+      const response = await fetch("/api/profile", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to save profile");
+      }
+
+      fields.forEach(field => {
+        setFieldValue(field, payload[field]);
+      });
+
+      originalProfileData = { ...payload };
+      exitEditMode();
+      alert("Profile updated successfully.");
+    } catch (error) {
+      console.error("Profile save error:", error);
+      alert("Could not save profile.");
+    }
+  }
+
+  function cancelEdit() {
+    fields.forEach(field => {
+      setFieldValue(field, originalProfileData[field]);
+    });
+
+    exitEditMode();
+  }
+
+  function exitEditMode() {
+    fields.forEach(field => {
+      const viewEl = document.getElementById("view-" + field);
+      const editEl = document.getElementById("edit-" + field);
+
+      if (viewEl) viewEl.style.display = "block";
+      if (editEl) editEl.style.display = "none";
+    });
+
+    document.getElementById("edit-btn").style.display = "inline-block";
+    document.getElementById("save-btn").style.display = "none";
+    document.getElementById("cancel-btn").style.display = "none";
+  }
+
+  document.addEventListener("DOMContentLoaded", loadProfile);
+</script>
+
+</body>
+</html>

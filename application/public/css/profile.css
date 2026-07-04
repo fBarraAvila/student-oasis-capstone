@@ -1,0 +1,144 @@
+/* PROFILE PAGE */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #e0e0e0;
+}
+
+.main {
+  margin-left: 220px;
+  margin-top: 60px;
+  padding: 20px;
+  background: #121212;
+  min-height: 100vh;
+}
+
+/* TOP BAR */
+.profile-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.profile-topbar h1 {
+  margin: 0;
+  color: white;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-btn, .save-btn, .cancel-btn {
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.edit-btn {
+  background: transparent;
+  border: 1px solid #555;
+  color: white;
+}
+
+.edit-btn:hover {
+  background: #2a2a2a;
+}
+
+.save-btn {
+  background: #4da6ff;
+  border: none;
+  color: white;
+}
+
+.save-btn:hover {
+  background: #3399ff;
+}
+
+.cancel-btn {
+  background: transparent;
+  border: 1px solid #555;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background: #2a2a2a;
+}
+
+/* SECTIONS */
+.profile-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 700px;
+}
+
+.profile-card {
+  background: #1e1e1e;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+}
+
+.profile-card h2 {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  color: white;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #333;
+}
+
+/* FIELDS GRID */
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: bold;
+  color: #aaa;
+}
+
+.field-value {
+  padding: 10px 12px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #e0e0e0;
+}
+
+.field-input {
+  padding: 10px 12px;
+  background: #2a2a2a;
+  border: 1px solid #4da6ff;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #e0e0e0;
+  font-family: Arial, sans-serif;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+textarea.field-input {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: #4da6ff;
+}

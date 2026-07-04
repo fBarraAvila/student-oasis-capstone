@@ -1,0 +1,367 @@
+<!-- GOAL SETTING PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Goals</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/goalSetting.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css">
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p id="user-email"><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p id="user-email"><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item active">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- CREATE/EDIT MODAL -->
+<div id="goal-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:2000; justify-content:center; align-items:center;">
+  <div style="background:#1e1e1e; border-radius:8px; padding:30px; width:460px; box-shadow:0 0 30px rgba(0,0,0,0.5);">
+    <h2 id="modal-title" style="margin:0 0 20px; color:white;">Create Goal</h2>
+
+    <div style="margin-bottom:14px;">
+      <label style="display:block; color:#aaa; font-size:13px; margin-bottom:6px;">Goal Title</label>
+      <input id="modal-goal-title" type="text" placeholder="Enter goal title..." style="width:100%; padding:10px; background:#2a2a2a; border:1px solid #444; border-radius:6px; color:white; font-size:14px; box-sizing:border-box;">
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label style="display:block; color:#aaa; font-size:13px; margin-bottom:6px;">Type</label>
+      <select id="modal-goal-type" style="width:100%; padding:10px; background:#2a2a2a; border:1px solid #444; border-radius:6px; color:white; font-size:14px;">
+        <option value="Short-Term">Short-Term</option>
+        <option value="Long-Term">Long-Term</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <label style="display:block; color:#aaa; font-size:13px; margin-bottom:6px;">Deadline</label>
+      <input id="modal-goal-deadline" type="date" style="width:100%; padding:10px; background:#2a2a2a; border:1px solid #444; border-radius:6px; color:white; font-size:14px; box-sizing:border-box;">
+    </div>
+
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button onclick="closeModal()" style="padding:10px 20px; background:transparent; border:1px solid #555; border-radius:6px; color:white; cursor:pointer;">Cancel</button>
+      <button onclick="saveGoal()" style="padding:10px 20px; background:#4da6ff; border:none; border-radius:6px; color:white; font-weight:bold; cursor:pointer;">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="goals-topbar">
+    <h1>Goals</h1>
+    <button class="create-goal-btn" onclick="openCreateModal()">Create Goal</button>
+  </div>
+
+  <div class="goals-section">
+    <h2 id="inprogress-header">In Progress (3)</h2>
+    <table class="goals-table">
+      <tr>
+        <th>Goal Title</th>
+        <th>Type</th>
+        <th>Deadline</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+      <tbody id="inprogress-body">
+        <tr data-id="1">
+          <td class="goal-title">Complete CSC 648 Semester Project</td>
+          <td><span class="goal-tag">Short-Term</span></td>
+          <td>2026-04-30</td>
+          <td><span class="status-tag">In Progress</span></td>
+          <td>
+            <button class="edit-btn" onclick="openEditModal(this)">Edit</button>
+            <button class="complete-btn" onclick="markComplete(this)">Mark Complete</button>
+          </td>
+        </tr>
+        <tr data-id="2">
+          <td class="goal-title">Apply to 5 Bay Area Companies</td>
+          <td><span class="goal-tag">Short-Term</span></td>
+          <td>2026-03-15</td>
+          <td><span class="status-tag">In Progress</span></td>
+          <td>
+            <button class="edit-btn" onclick="openEditModal(this)">Edit</button>
+            <button class="complete-btn" onclick="markComplete(this)">Mark Complete</button>
+          </td>
+        </tr>
+        <tr data-id="3">
+          <td class="goal-title">Graduate with 3.5+ GPA</td>
+          <td><span class="goal-tag">Long-Term</span></td>
+          <td>2026-12-15</td>
+          <td><span class="status-tag">In Progress</span></td>
+          <td>
+            <button class="edit-btn" onclick="openEditModal(this)">Edit</button>
+            <button class="complete-btn" onclick="markComplete(this)">Mark Complete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="goals-section">
+    <h2 id="completed-header">Completed (1)</h2>
+    <table class="goals-table">
+      <tr>
+        <th>Goal Title</th>
+        <th>Type</th>
+        <th>Deadline</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+      <tbody id="completed-body">
+        <tr data-id="4">
+          <td class="goal-title">Finish Linear Algebra Homework Ch. 4</td>
+          <td><span class="goal-tag">Short-Term</span></td>
+          <td>2026-03-05</td>
+          <td><span class="status-tag complete">Complete</span></td>
+          <td><button class="edit-btn" onclick="openEditModal(this)">Edit</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  let editingRow = null;
+  let goalIdCounter = 5;
+
+  function updateCounts() {
+    const inProgress = document.getElementById("inprogress-body").querySelectorAll("tr").length;
+    const completed = document.getElementById("completed-body").querySelectorAll("tr").length;
+    document.getElementById("inprogress-header").textContent = `In Progress (${inProgress})`;
+    document.getElementById("completed-header").textContent = `Completed (${completed})`;
+  }
+
+  function openCreateModal() {
+    editingRow = null;
+    document.getElementById("modal-title").textContent = "Create Goal";
+    document.getElementById("modal-goal-title").value = "";
+    document.getElementById("modal-goal-type").value = "Short-Term";
+    document.getElementById("modal-goal-deadline").value = "";
+    document.getElementById("goal-modal").style.display = "flex";
+  }
+
+  function openEditModal(btn) {
+    editingRow = btn.closest("tr");
+    const cells = editingRow.querySelectorAll("td");
+    document.getElementById("modal-title").textContent = "Edit Goal";
+    document.getElementById("modal-goal-title").value = cells[0].textContent.trim();
+    document.getElementById("modal-goal-type").value = cells[1].querySelector("span").textContent.trim();
+    document.getElementById("modal-goal-deadline").value = cells[2].textContent.trim();
+    document.getElementById("goal-modal").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("goal-modal").style.display = "none";
+    editingRow = null;
+  }
+
+  // ===================================
+// SAVE GOALS TO LOCAL STORAGE
+// Saves BOTH in-progress and completed
+// goals for dashboard display
+// ===================================
+  function saveGoalsToStorage() {
+
+    let goals = [];
+
+    // SAVE IN PROGRESS GOALS
+    document.querySelectorAll("#inprogress-body tr")
+    .forEach(row => {
+      const cells = row.querySelectorAll("td");
+      goals.push({
+        title: cells[0].innerText,
+        type: cells[1].innerText,
+        deadline: cells[2].innerText,
+        status: "In Progress"
+      });
+    });
+
+    // SAVE COMPLETED GOALS
+    document.querySelectorAll("#completed-body tr")
+    .forEach(row => {
+      const cells = row.querySelectorAll("td");
+      goals.push({
+        title: cells[0].innerText,
+        type: cells[1].innerText,
+        deadline: cells[2].innerText,
+        status: "Complete"
+      });
+    });
+
+    // SAVE EVERYTHING
+    localStorage.setItem(
+      "goals",
+      JSON.stringify(goals)
+    );
+  }
+  
+  //load the goals so that Dashboard is able to receive it
+  function loadGoalsFromStorage() {
+
+  const savedGoals =
+    JSON.parse(localStorage.getItem("goals")) || [];
+
+  const inProgressBody =
+    document.getElementById("inprogress-body");
+
+  const completedBody =
+    document.getElementById("completed-body");
+
+  // CLEAR EXISTING ROWS
+  inProgressBody.innerHTML = "";
+  completedBody.innerHTML = "";
+
+  savedGoals.forEach(goal => {
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td class="goal-title">${goal.title}</td>
+
+      <td>
+        <span class="goal-tag">${goal.type}</span>
+      </td>
+
+      <td>${goal.deadline}</td>
+
+      <td>
+        <span class="status-tag ${goal.status === "Complete" ? "complete" : ""}">
+          ${goal.status}
+        </span>
+      </td>
+
+      <td>
+        <button class="edit-btn" onclick="openEditModal(this)">
+          Edit
+        </button>
+
+        ${
+          goal.status !== "Complete"
+          ?
+          `<button class="complete-btn" onclick="markComplete(this)">
+            Mark Complete
+          </button>`
+          :
+          ""
+        }
+      </td>
+    `;
+
+    if (goal.status === "Complete") {
+      completedBody.appendChild(tr);
+    } else {
+      inProgressBody.appendChild(tr);
+    }
+
+  });
+
+  updateCounts();
+} 
+
+  function saveGoal() {
+    const title = document.getElementById("modal-goal-title").value.trim();
+    const type = document.getElementById("modal-goal-type").value;
+    const deadline = document.getElementById("modal-goal-deadline").value;
+
+    if (!title) {
+      alert("Please enter a goal title.");
+      return;
+    }
+
+    if (editingRow) {
+      // Edit existing
+      const cells = editingRow.querySelectorAll("td");
+      cells[0].textContent = title;
+      cells[0].className = "goal-title";
+      cells[1].innerHTML = `<span class="goal-tag">${type}</span>`;
+      cells[2].textContent = deadline;
+    } else {
+      // Create new
+      const tbody = document.getElementById("inprogress-body");
+      const tr = document.createElement("tr");
+      tr.dataset.id = goalIdCounter++;
+      tr.innerHTML = `
+        <td class="goal-title">${title}</td>
+        <td><span class="goal-tag">${type}</span></td>
+        <td>${deadline}</td>
+        <td><span class="status-tag">In Progress</span></td>
+        <td>
+          <button class="edit-btn" onclick="openEditModal(this)">Edit</button>
+          <button class="complete-btn" onclick="markComplete(this)">Mark Complete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    updateCounts();
+    closeModal();
+    saveGoalsToStorage();
+  }
+
+  function markComplete(btn) {
+    const row = btn.closest("tr");
+    const completedBody = document.getElementById("completed-body");
+
+    // Update status tag
+    row.querySelector(".status-tag").textContent = "Complete";
+    row.querySelector(".status-tag").classList.add("complete");
+
+    // Remove Mark Complete button
+    btn.remove();
+
+    // Move to completed table
+    completedBody.appendChild(row);
+    updateCounts();
+
+    saveGoalsToStorage();
+  }
+  loadGoalsFromStorage();
+</script>
+
+</body>
+</html>

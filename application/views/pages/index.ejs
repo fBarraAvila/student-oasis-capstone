@@ -1,0 +1,290 @@
+<!-- LANDING PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Oasis | Team 03</title>
+
+  <%- include('../partials/googleAnalytics') %>
+
+  <link rel="stylesheet" href="css/dashboard+aboutme.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css">
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+  <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+  <div class="loading-box">
+    <span class="spinner"></span>
+    <p>Loading results...</p>
+  </div>
+  </div>
+
+  <!-- NAV bar -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="/" class="logo">Student Oasis</a>
+    </div>
+    <div class="nav-center">
+        <form action="/search" method="GET" id="searchForm" class="nav-search">
+          <input
+            type="text"
+            name="keyword"
+            placeholder="Try searching Google, engineer, San Francisco..."
+            maxlength="40"
+            pattern="[a-zA-Z0-9]+"
+          >
+          <button type="submit" id="searchButton">Search</button>
+        </form>
+      </div>
+
+    <div class="nav-right">
+      <% if (user) { %>
+        <a href="/logout" class="nav-btn login-btn">Logout</a>
+      <% } else { %>
+        <a href="/login" class="nav-btn login-btn">Login</a>
+        <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <!-- ===== SIDEBAR ===== -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p id="user-email"><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p id="user-email"><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+
+    <!-- MENUS ON THE LEFT -->
+    <ul class="menu">
+      <li class="menu-item active">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <h1>Dashboard</h1>
+  <p>Welcome back. Here is your academic overview for Spring 2026.</p>
+
+  <!-- ROW 1 -->
+  <div class="row">
+
+    <!-- GOALS -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Goals Overview</h3>
+        <!-- <button class="link-btn" onclick="navigate('goalSetting.html')">View All</button> -->
+        <button class="link-btn" onclick="window.location.href='/goalSetting'"> View All</button>
+      </div>
+
+      <div id="dashboard-goals"></div>
+    </div>
+
+    <!-- PROJECT STATUS -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Pinned Courses</h3>
+        <!-- <button class="link-btn" onclick="navigate('coursesDirectory.html')">View Courses</button> -->
+        <button class="link-btn" onclick="window.location.href='/coursesDirectory'"> View Courses</button>
+      </div>
+
+    <div id="dashboard-courses"></div>
+  </div>
+  </div>
+
+  <!-- ROW 2 -->
+  <div class="row">
+
+    <!-- RESOURCES -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Saved Resources</h3>
+        <!-- <button class="link-btn" onclick="navigate('resources.html')">Search</button> -->
+        <button class="link-btn" onclick="window.location.href='/resources'"> View Resources</button>
+      </div>
+
+      <div id="dashboard-resources"></div>
+    </div>
+
+    <!-- WELLNESS -->
+    <div class="card">
+      <h3>Wellness Check</h3>
+
+      <div class="wellness-box">
+        <p>How are you feeling?</p>
+
+        <label><input type="radio" name="mood" value="red"> Red</label>
+        <label><input type="radio" name="mood" value="yellow"> Yellow</label>
+        <label><input type="radio" name="mood" value="green"> Green</label>
+      </div>
+
+      <!-- <button class="primary-btn" id="submit-wellness">Go to Wellness Check</button> -->
+      <button class="primary-btn" id="submit-wellness" onclick="window.location.href='/wellness'">Go to Wellness Check</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function navigate(page) {
+    window.location.href = page;
+  }
+
+  const searchForm = document.getElementById("searchForm");
+  const loadingOverlay = document.getElementById("loadingOverlay");
+  const searchButton = document.getElementById("searchButton");
+
+  if (searchForm) {
+    searchForm.addEventListener("submit", () => {
+      loadingOverlay.style.display = "flex";
+      if (searchButton) {
+        searchButton.disabled = true;
+        searchButton.textContent = "Searching...";
+      }
+    });
+  }
+
+  // Load the Goal Setting info to Dashboard
+  function loadDashboardGoals() {
+  const goals = JSON.parse(localStorage.getItem("goals")) || [];
+
+  const container = document.getElementById("dashboard-goals");
+
+  container.innerHTML = "";
+
+  // EMPTY STATE
+  // Shows message if no goals exist
+  if (goals.length === 0) {
+    container.innerHTML = `
+      <p class="empty-state">
+        No goals created yet.
+      </p>
+    `;
+    return;
+  }
+
+  // SHOW ONLY FIRST 3 GOALS
+  goals.slice(0, 3).forEach(goal => {
+    // Checks if goal is complete
+    const isComplete = goal.status === "Complete";
+
+    container.innerHTML += `
+
+      <!-- DASHBOARD GOAL ITEM -->
+      <!-- Adds special styling if goal is complete -->
+      <div class="item ${isComplete ? 'completed-goal' : ''}">
+
+        <!-- GOAL INFO -->
+        <div>
+          <strong>${goal.title}</strong>
+          <p>Due: ${goal.deadline}</p>
+        </div>
+
+        <!-- STATUS BUTTON -->
+        <!-- Green style appears for completed goals -->
+        <button class="status-btn ${isComplete ? 'done' : ''}">
+          ${goal.status}
+        </button>
+
+      </div>
+    `;
+  });
+}
+
+loadDashboardGoals();
+
+
+// Load pinned courses from coursesDirectory to dashboard
+function loadPinnedCourses() {
+  const courses =
+    JSON.parse(localStorage.getItem("pinnedCourses")) || [];
+
+  const container =
+    document.getElementById("dashboard-courses");
+  // Clear old hard coded content
+  container.innerHTML = "";
+
+  // EMPTY STATE
+  // Shows message if no courses exist
+  if (courses.length === 0) {
+    container.innerHTML = `
+      <p class="empty-state">
+        No pinned courses yet.
+      </p>
+    `;
+    return;
+  }
+
+  // SHOW ONLY FIRST 3 COURSES
+  courses.slice(0, 3).forEach(course => {
+    container.innerHTML += `
+      <div class="item">
+        <div>
+          <strong>${course.code}</strong>
+          <p>${course.title}</p>
+        </div>
+      </div>
+    `;
+  });
+}
+
+loadPinnedCourses();
+
+//Load Resouces info to Dashboard
+function loadResources() {
+  const resources =
+    JSON.parse(localStorage.getItem("savedResources")) || [];
+
+  const container =
+    document.getElementById("dashboard-resources");
+
+  container.innerHTML = "";
+
+  // EMPTY STATE
+  // Shows message if no resources exist
+  if (resources.length === 0) {
+    container.innerHTML = `
+      <p class="empty-state">
+        No saved resources yet.
+      </p>
+    `;
+    return;
+  }
+
+  // SHOW ONLY FIRST 3 RESOURCES
+  resources.slice(0, 3).forEach(resource => {
+    container.innerHTML += `
+      <div class="item">
+        <div>
+          <strong>${resource.title}</strong>
+          <p>${resource.description}</p>
+        </div>
+      </div>
+    `;
+  });
+}
+
+loadResources();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!-- KANBAN BOARD PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Career - Kanban</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/kanban.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css">
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p id="user-email"><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p id="user-email"><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item active">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="kanban-topbar">
+    <div>
+      <h1>Job Application Kanban</h1>
+      <p class="kanban-subtitle">Drag cards between columns to update status.</p>
+    </div>
+    <button class="search-jobs-btn" onclick="navigate('/search')">Search Jobs</button>
+  </div>
+
+  <div class="kanban-board">
+
+    <!-- APPLIED -->
+    <div class="kanban-column" id="col-applied" ondragover="allowDrop(event)" ondrop="drop(event, 'applied')">
+      <div class="column-header">
+        <h2>Applied</h2>
+        <span class="column-count" id="count-applied">0</span>
+      </div>
+      <div class="cards-container" id="cards-applied"></div>
+    </div>
+
+    <!-- INTERVIEWING -->
+    <div class="kanban-column" id="col-interviewing" ondragover="allowDrop(event)" ondrop="drop(event, 'interviewing')">
+      <div class="column-header">
+        <h2>Interviewing</h2>
+        <span class="column-count" id="count-interviewing">0</span>
+      </div>
+      <div class="cards-container" id="cards-interviewing"></div>
+    </div>
+
+    <!-- OFFER -->
+    <div class="kanban-column" id="col-offer" ondragover="allowDrop(event)" ondrop="drop(event, 'offer')">
+      <div class="column-header">
+        <h2>Offer</h2>
+        <span class="column-count" id="count-offer">0</span>
+      </div>
+      <div class="cards-container" id="cards-offer"></div>
+    </div>
+
+    <!-- DENIED -->
+    <div class="kanban-column" id="col-denied" ondragover="allowDrop(event)" ondrop="drop(event, 'denied')">
+      <div class="column-header">
+        <h2>Denied</h2>
+        <span class="column-count" id="count-denied">0</span>
+      </div>
+      <div class="cards-container" id="cards-denied"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function navigate(page) {
+    window.location.href = page;
+  }
+
+  const columns = ["applied", "interviewing", "offer", "denied"];
+
+  function getColumnFromStatus(status) {
+    const normalized = String(status || "").toLowerCase();
+
+    if (normalized === "applied") return "applied";
+    if (normalized === "interview" || normalized === "interviewing") return "interviewing";
+    if (normalized === "offer") return "offer";
+    if (normalized === "denied") return "denied";
+
+    return "applied";
+  }
+
+  function getStatusFromColumn(columnId) {
+    if (columnId === "applied") return "Applied";
+    if (columnId === "interviewing") return "Interview";
+    if (columnId === "offer") return "Offer";
+    if (columnId === "denied") return "Denied";
+
+    return "Applied";
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
+
+  function createJobCard(job) {
+    const card = document.createElement("div");
+
+    card.className = "kanban-card";
+    card.draggable = true;
+    card.id = `job-card-${job.job_id}`;
+    card.dataset.jobId = job.job_id;
+
+    card.addEventListener("dragstart", drag);
+
+    card.innerHTML = `
+      <h3>${escapeHtml(job.company_name)}</h3>
+      <p>${escapeHtml(job.job_title)}</p>
+      <p class="applied-date">${escapeHtml(job.location)}</p>
+      <button class="view-btn" type="button" onclick="event.stopPropagation()">View Details</button>
+    `;
+
+    return card;
+  }
+
+  async function loadKanbanJobs() {
+    try {
+      const response = await fetch("/api/jobs/tracker");
+      const data = await response.json();
+
+      if (!data.success) {
+        console.error("Failed to load tracked jobs:", data.message);
+        updateCounts();
+        return;
+      }
+
+      columns.forEach(column => {
+        const container = document.getElementById(`cards-${column}`);
+
+        if (container) {
+          container.innerHTML = "";
+        }
+      });
+
+      data.jobs.forEach(job => {
+        const column = getColumnFromStatus(job.status);
+        const container = document.getElementById(`cards-${column}`);
+
+        if (container) {
+          container.appendChild(createJobCard(job));
+        }
+      });
+
+      updateCounts();
+
+    } catch (error) {
+      console.error("Error loading Kanban jobs:", error);
+      updateCounts();
+    }
+  }
+
+  function drag(event) {
+    const card = event.target.closest(".kanban-card");
+
+    if (!card) {
+      return;
+    }
+
+    event.dataTransfer.setData("cardId", card.id);
+  }
+
+  function allowDrop(event) {
+    event.preventDefault();
+  }
+
+  async function drop(event, columnId) {
+    event.preventDefault();
+
+    const cardId = event.dataTransfer.getData("cardId");
+    const card = document.getElementById(cardId);
+    const column = document.getElementById("col-" + columnId);
+
+    if (!card || !column) {
+      return;
+    }
+
+    const container = column.querySelector(".cards-container");
+
+    if (!container) {
+      return;
+    }
+
+    const oldParent = card.parentElement;
+
+    container.appendChild(card);
+    updateCounts();
+
+    try {
+      const response = await fetch("/api/jobs/tracker", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          jobId: card.dataset.jobId,
+          status: getStatusFromColumn(columnId)
+        })
+      });
+
+      const data = await response.json();
+
+      if (!data.success) {
+        console.error("Failed to update job status:", data.message);
+
+        if (oldParent) {
+          oldParent.appendChild(card);
+          updateCounts();
+        }
+      }
+
+    } catch (error) {
+      console.error("Error updating job status:", error);
+
+      if (oldParent) {
+        oldParent.appendChild(card);
+        updateCounts();
+      }
+    }
+  }
+
+  function updateCounts() {
+    columns.forEach(column => {
+      const columnElement = document.getElementById("col-" + column);
+      const countElement = document.getElementById("count-" + column);
+
+      if (!columnElement || !countElement) {
+        return;
+      }
+
+      const count = columnElement.querySelectorAll(".kanban-card").length;
+      countElement.textContent = count;
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", loadKanbanJobs);
+</script>
+
+</body>
+</html>

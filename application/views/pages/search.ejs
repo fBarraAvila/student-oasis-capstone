@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bay Area Career Search</title>
+    <%- include('../partials/googleAnalytics') %>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/responsiveLayout.css">
+    <link rel="stylesheet" href="/css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay" style="display:none;">
+  <div class="loading-box">
+    <span class="spinner"></span>
+    <p>Loading results...</p>
+  </div>
+</div>
+
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" id="searchForm" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit" id="searchButton">Search</button>
+    </form>
+  </div>
+<div class="nav-right">
+  <% if (user) { %>
+    <a href="/logout" class="nav-btn login-btn">Logout</a>
+  <% } else { %>
+    <a href="/login" class="nav-btn login-btn">Login</a>
+    <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+  <% } %>
+</div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <p><strong></strong></p>
+      <p>SFSU Student</p>
+    </div>
+    <ul class="menu">
+      <li class="menu-item active">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="search-topbar">
+    <h1>Bay Area Job Search</h1>
+  </div>
+
+  <form action="/search" method="GET" id="searchForm2" class="search-form-dark">
+
+    <div class="search-row-dark">
+      <input
+        type="text"
+        name="keyword"
+        placeholder="Try: Google, Applied, Interview..."
+        value="<%= typeof keyword !== 'undefined' ? keyword : '' %>"
+        maxlength="40"
+      >
+      <button type="submit">Search</button>
+    </div>
+
+    <div class="search-filters">
+      <select name="category">
+        <option value="all" <%= category === "all" ? "selected" : "" %>>All Categories</option>
+        <option value="applied" <%= category === "applied" ? "selected" : "" %>>Applied</option>
+        <option value="offer" <%= category === "offer" ? "selected" : "" %>>Offer</option>
+        <option value="interview" <%= category === "interview" ? "selected" : "" %>>Interview</option>
+        <option value="denied" <%= category === "denied" ? "selected" : "" %>>Denied</option>
+      </select>
+
+      <select name="limit">
+        <option value="5"  <%= limit === 5  ? "selected" : "" %>>5 per page</option>
+        <option value="10" <%= limit === 10 ? "selected" : "" %>>10 per page</option>
+        <option value="20" <%= limit === 20 ? "selected" : "" %>>20 per page</option>
+        <option value="50" <%= limit === 50 ? "selected" : "" %>>50 per page</option>
+      </select>
+    </div>
+
+  </form>
+
+  <% if (error) { %>
+    <p class="search-error"><%= error %></p>
+  <% } %>
+
+  <p class="results-count">
+    <% if (typeof totalResults !== "undefined") { %>
+      <%= totalResults %> position<%= totalResults !== 1 ? "s" : "" %> found
+    <% } %>
+  </p>
+
+  <% if (results && results.length > 0) { %>
+
+    <div class="job-list-dark">
+      <% results.forEach(job => { %>
+        <div class="job-card-dark">
+          <div class="job-top-dark">
+            <div class="job-logo">
+              <img
+                src="<%= job.logo_url || '/images/company_logos/default.png' %>"
+                alt="<%= job.company_name %> logo"
+              >
+            </div>
+            <div class="job-info-dark">
+              <h3><%= job.company_name %></h3>
+              <p class="job-title-dark"><%= job.job_title %></p>
+              <p class="job-location-dark"><%= job.location %></p>
+            </div>
+            <div class="skill-match-dark">
+              <select class="tracker-status-select" data-job-id="<%= job.job_id %>">
+                <option value="" <%= !job.status ? "selected" : "" %>>Not tracked</option>
+                <option value="Applied" <%= job.status === "Applied" ? "selected" : "" %>>Applied</option>
+                <option value="Interview" <%= job.status === "Interview" ? "selected" : "" %>>Interview</option>
+                <option value="Offer" <%= job.status === "Offer" ? "selected" : "" %>>Offer</option>
+                <option value="Denied" <%= job.status === "Denied" ? "selected" : "" %>>Denied</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="pagination-dark">
+      <% if (currentPage > 1) { %>
+        <a href="/search?keyword=<%= encodeURIComponent(keyword) %>&category=<%= category %>&limit=<%= limit %>&page=<%= currentPage - 1 %>">
+          <button type="button">Previous</button>
+        </a>
+      <% } %>
+
+      <% for (let i = 1; i <= totalPages; i++) { %>
+        <a href="/search?keyword=<%= encodeURIComponent(keyword) %>&category=<%= category %>&limit=<%= limit %>&page=<%= i %>">
+          <button type="button" class="<%= i === currentPage ? 'active-page-dark' : '' %>"><%= i %></button>
+        </a>
+      <% } %>
+
+      <% if (currentPage < totalPages) { %>
+        <a href="/search?keyword=<%= encodeURIComponent(keyword) %>&category=<%= category %>&limit=<%= limit %>&page=<%= currentPage + 1 %>">
+          <button type="button">Next</button>
+        </a>
+      <% } %>
+    </div>
+
+  <% } else if (!error && totalResults === 0) { %>
+    <p class="empty-message-dark">No results found</p>
+  <% } %>
+
+  <!-- MAP SECTION -->
+<div class="map-section">
+  <h2>Job Locations</h2>
+
+  <% if (typeof googleMapsApiKey === "undefined" || !googleMapsApiKey) { %>
+    <p class="search-error">Google Maps API key is missing.</p>
+  <% } else { %>
+    <div id="map" style="height: 400px; width: 100%; border: 1px solid #ccc;"></div>
+  <% } %>
+</div>
+
+<script>
+  // Convert server-side job results into a frontend JavaScript array.
+  // This allows Google Maps to create one marker per job location.
+  const jobLocations = <%- JSON.stringify(
+    (typeof results !== "undefined" ? results : []).map(job => ({
+      company: job.company_name,
+      title: job.job_title,
+      location: job.location
+    }))
+  ) %>;
+</script>
+<script>
+  console.log("Job locations from search results:", jobLocations);
+</script>
+
+<script>
+  const cityCoordinates = {
+    "san francisco": { lat: 37.7749, lng: -122.4194 },
+    "san jose": { lat: 37.3382, lng: -121.8863 },
+    "oakland": { lat: 37.8044, lng: -122.2712 },
+    "mountain view": { lat: 37.3861, lng: -122.0839 },
+    "palo alto": { lat: 37.4419, lng: -122.1430 },
+    "menlo park": { lat: 37.4529, lng: -122.1817 },
+    "redwood city": { lat: 37.4852, lng: -122.2364 },
+    "san mateo": { lat: 37.5630, lng: -122.3255 },
+    "sunnyvale": { lat: 37.3688, lng: -122.0363 },
+    "cupertino": { lat: 37.3230, lng: -122.0322 },
+    "santa clara": { lat: 37.3541, lng: -121.9552 },
+    "berkeley": { lat: 37.8715, lng: -122.2730 },
+    "fremont": { lat: 37.5485, lng: -121.9886 }
+  };
+</script>
+
+<script>
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
+</script>
+
+<script>
+  window.initMap = function () {
+    const mapElement = document.getElementById("map");
+
+    if (!mapElement) {
+      console.warn("Map element not found.");
+      return;
+    }
+
+    const bayArea = { lat: 37.7749, lng: -122.4194 };
+
+    const map = new google.maps.Map(mapElement, {
+      center: bayArea,
+      zoom: 9
+    });
+
+    const bounds = new google.maps.LatLngBounds();
+
+    // If no jobs are showing yet, display a default Bay Area marker
+    if (!Array.isArray(jobLocations) || jobLocations.length === 0) {
+      new google.maps.Marker({
+        map,
+        position: bayArea,
+        title: "Bay Area Job Search"
+      });
+      return;
+    }
+
+    // Group jobs by normalized city name
+    const jobsByCity = {};
+
+    jobLocations.forEach(job => {
+      if (!job.location) return;
+
+      const cityKey = job.location
+        .toLowerCase()
+        .replace(", ca", "")
+        .trim();
+
+      if (!jobsByCity[cityKey]) {
+        jobsByCity[cityKey] = [];
+      }
+
+      jobsByCity[cityKey].push(job);
+    });
+
+    let markersCreated = 0;
+
+    Object.keys(jobsByCity).forEach(cityKey => {
+      const position = cityCoordinates[cityKey];
+
+      if (!position) {
+        console.warn("No coordinate found for:", cityKey);
+        return;
+      }
+
+      const jobsInCity = jobsByCity[cityKey];
+
+      // Make city display look nicer
+      const cityDisplayName = cityKey
+        .split(" ")
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+
+      const marker = new google.maps.Marker({
+        map,
+        position,
+        title: `${cityDisplayName} - ${jobsInCity.length} job(s)`
+      });
+
+      const jobListHtml = jobsInCity
+        .map(job => `
+          <div style="margin-bottom: 10px;">
+            <strong>${escapeHtml(job.company)}</strong><br>
+            ${escapeHtml(job.title)}<br>
+            <small>${escapeHtml(job.location)}</small>
+          </div>
+        `)
+        .join("");
+
+      const infoWindow = new google.maps.InfoWindow({
+        content: `
+          <div style="max-width: 260px;">
+            <h3 style="margin: 0 0 10px;">
+              ${cityDisplayName}
+            </h3>
+            <p style="margin: 0 0 10px;">
+              ${jobsInCity.length} job${jobsInCity.length !== 1 ? "s" : ""} found
+            </p>
+            ${jobListHtml}
+          </div>
+        `
+      });
+
+      marker.addListener("click", () => {
+        infoWindow.open(map, marker);
+      });
+
+      bounds.extend(position);
+      markersCreated++;
+    });
+
+    if (markersCreated > 0) {
+      map.fitBounds(bounds);
+
+      // Prevent map from zooming too far in when only one city has jobs
+      if (markersCreated === 1) {
+        map.setZoom(10);
+      }
+    }
+  };
+</script>
+
+<% if (typeof googleMapsApiKey !== "undefined" && googleMapsApiKey) { %>
+  <script
+    async
+    defer
+    src="https://maps.googleapis.com/maps/api/js?key=<%= googleMapsApiKey %>&callback=initMap&loading=async">
+  </script>
+<% } %>
+
+
+
+<script>
+  const searchForm2 = document.getElementById("searchForm2");
+  const loadingOverlay = document.getElementById("loadingOverlay");
+
+  if (searchForm2) {
+    searchForm2.addEventListener("submit", () => {
+      loadingOverlay.style.display = "flex";
+    });
+  }
+
+  const trackerDropdowns = document.querySelectorAll(".tracker-status-select");
+
+  trackerDropdowns.forEach((dropdown) => {
+    dropdown.dataset.previousStatus = dropdown.value;
+
+    dropdown.addEventListener("change", async () => {
+      const jobId = dropdown.dataset.jobId;
+      const selectedStatus = dropdown.value;
+      const previousStatus = dropdown.dataset.previousStatus || "";
+
+      if (!selectedStatus) {
+        dropdown.dataset.previousStatus = "";
+        return;
+      }
+
+      dropdown.disabled = true;
+
+      try {
+        const response = await fetch("/api/jobs/tracker", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            jobId,
+            status: selectedStatus
+          })
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          alert(data.message || "Could not update job tracker.");
+          dropdown.value = previousStatus;
+          return;
+        }
+
+        dropdown.dataset.previousStatus = selectedStatus;
+
+      } catch (error) {
+        console.error("Tracker update error:", error);
+        alert("Could not update job tracker.");
+        dropdown.value = previousStatus;
+      } finally {
+        dropdown.disabled = false;
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

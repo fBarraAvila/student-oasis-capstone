@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Wellness Submitted</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/wellness.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css"> 
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">  
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+
+  <div class="nav-center">
+    <form class="nav-search">
+      <input type="text" placeholder="Search...">
+      <button>Search</button>
+    </form>
+  </div>
+
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <p><strong>1@sfsu.edu</strong></p>
+      <p>SFSU Student</p>
+    </div>
+
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item active">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="card">
+    <h2> Wellness Check Submitted</h2>
+    <p id="moodText">Thanks for checking in today.</p>
+
+    <button class="primary-btn" onclick="navigate('/')">
+      Back to Dashboard
+    </button>
+  </div>
+
+</div>
+
+<script>
+function navigate(page) {
+  window.location.href = page;
+}
+</script>
+
+</body>
+</html>

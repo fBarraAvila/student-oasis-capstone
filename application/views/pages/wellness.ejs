@@ -1,0 +1,133 @@
+<!-- WELLNESS PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Wellness</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/wellness.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css">
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p id="user-email"><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p id="user-email"><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item active">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <h1>Daily Wellness Check</h1>
+  <div class="card">
+    <h3>How are you feeling today?</h3>
+    <label class="option">
+      <input type="radio" name="mood" value="red">
+      <div>
+        <strong>Red – Struggling</strong>
+        <p>I am having a very difficult time and need support.</p>
+      </div>
+    </label>
+    <label class="option">
+      <input type="radio" name="mood" value="yellow">
+      <div>
+        <strong>Yellow – Managing</strong>
+        <p>Things are okay but I could use some guidance.</p>
+      </div>
+    </label>
+    <label class="option">
+      <input type="radio" name="mood" value="green">
+      <div>
+        <strong>Green – Thriving</strong>
+        <p>I am feeling great and on top of things.</p>
+      </div>
+    </label>
+    <button class="primary-btn" onclick="submitWellness()">Submit</button>
+  </div>
+</div>
+
+<script>
+  function navigate(page) {
+    window.location.href = page;
+  }
+  const currentUser = <%- JSON.stringify(user || null) %>;
+  async function submitWellness() {
+    const selected = document.querySelector('input[name="mood"]:checked');
+    if (!selected) {
+      alert("Please select a mood first!");
+      return;
+    }
+    if (!currentUser || !currentUser.id) {
+      alert("You must be logged in to submit a wellness check.");
+      window.location.href = "/login";
+      return;
+    }
+    try {
+      const response = await fetch("/api/wellness", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          userId: currentUser.id,
+          color: selected.value
+        })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Could not save wellness check.");
+      }
+      window.location.href = "/wellnessComplete";
+    } catch (error) {
+      console.error("Wellness submit error:", error);
+      alert("Could not save wellness check. Please try again.");
+    }
+  }
+</script>
+
+</body>
+</html>

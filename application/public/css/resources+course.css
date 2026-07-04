@@ -1,0 +1,176 @@
+/* RESOURCES + COURSE DIRECTORY PAGE */
+/* =========================
+   GLOBAL
+========================= */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #e0e0e0;
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
+.main {
+  margin-top: 60px;      /* below navbar */
+  margin-left: 220px;    /* beside sidebar */
+  padding: 20px;
+}
+
+/* =========================
+   SEARCH BAR
+========================= */
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 10px;
+  background: #2a2a2a;
+  border: none;
+  color: white;
+  border-radius: 5px;
+}
+
+.search-bar button {
+  padding: 10px 15px;
+  background: #4da6ff;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* =========================
+   FILTERS
+========================= */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.filters input,
+.filters select {
+  padding: 8px;
+  background: #2a2a2a;
+  border: none;
+  color: white;
+  border-radius: 5px;
+}
+
+/* =========================
+   CARDS
+========================= */
+.card {
+  background: #1e1e1e;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* TAG */
+.tag {
+  background: #333;
+  padding: 3px 6px;
+  margin-right: 5px;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+.primary-btn {
+  margin-top: 10px;
+  padding: 8px;
+  background: #4da6ff;
+  border: none;
+  color: white;
+  border-radius: 5px;
+}
+
+.status-btn {
+  padding: 5px 10px;
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+/* =========================
+   TABLE
+========================= */
+.course-table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+
+.course-table th,
+.course-table td {
+  padding: 12px;
+  border-bottom: 1px solid #333;
+}
+
+
+/* =========================
+   RESOURCES TAG
+========================= */
+.tag {
+  background: #333;
+  padding: 4px 8px;
+  margin-right: 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+/* =========================
+   SAVE BUTTON (DOESN'T OVERLAP TAGS)
+========================= */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.save-resource-btn {
+  padding: 8px 14px;
+  background: #4da6ff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+/* Hover effect */
+.save-resource-btn:hover {
+  background: #3399ff;
+  transform: translateY(-1px);
+}
+
+/* Saved state */
+.save-resource-btn.saved {
+  background: #2e7d32;
+}
+
+/* =========================
+   SAVE BUTTON CONTAINER
+   Keeps button separated
+========================= */
+.save-resource-container {
+  margin-top: 12px;
+
+  display: flex;
+  justify-content: flex-end;
+}

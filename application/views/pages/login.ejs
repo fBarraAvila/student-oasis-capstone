@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+
+  <%- include('../partials/googleAnalytics') %>
+
+  <link rel="stylesheet" href="css/login+register.css">
+</head>
+<body>
+
+  <div class="auth-container">
+    <h1>Login</h1>
+    <form method="POST" action="/login">
+      <input type="text" name="username" placeholder="Username" required />
+      <input type="password" name="password" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+
+    <div class="auth-link">
+      <p>Don't have an account? <a href="register">Register</a></p>
+    </div>
+  </div>
+
+</body>
+</html>

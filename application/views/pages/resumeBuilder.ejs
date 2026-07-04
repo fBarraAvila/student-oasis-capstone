@@ -1,0 +1,343 @@
+<!-- RESUME BUILDER PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resume Builder</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/resume.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css">
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p id="user-email"><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p id="user-email"><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item active">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<button class="action-btn primary" onclick="generateResumeFromSelectedJob()">Generate Resume</button>
+
+<div class="main">
+  <h1>Resume Draft</h1>
+
+  <div class="resume-layout">
+
+    <!-- LEFT: INPUT SUMMARY -->
+    <div class="input-panel">
+      <div class="panel-card">
+        <h2>Input Summary</h2>
+
+        <div class="panel-section">
+          <h3>Skills (from Skill Profile)</h3>
+          <ul>
+            <li>JavaScript / TypeScript</li>
+            <li>React</li>
+            <li>Node.js</li>
+            <li>Python</li>
+            <li>SQL / NoSQL Databases</li>
+            <li>Git / GitHub</li>
+            <li>REST APIs</li>
+            <li>Agile Methodologies</li>
+          </ul>
+        </div>
+
+        <div class="panel-section">
+          <h3>Projects (from Project entity)</h3>
+          <ul>
+            <li>E-Commerce Platform — Built full-stack web app with React and Node.js</li>
+            <li>Mobile Task Manager — Developed iOS app using Swift and SwiftUI</li>
+            <li>Data Analytics Dashboard — Created visualization tool using Python and D3.js</li>
+          </ul>
+        </div>
+
+        <div class="panel-section">
+          <h3>Education</h3>
+          <p>B.S. Computer Science, San Francisco State University (Expected 2026)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESUME PREVIEW -->
+    <div class="preview-panel">
+      <div class="panel-card">
+        <h2>Resume Preview</h2>
+
+        <div class="resume-name">
+          <h1>JOHN DOE</h1>
+          <p>john.doe@sfsu.edu | (415) 555-0123</p>
+        </div>
+
+        <div class="resume-section">
+          <h3>EDUCATION</h3>
+          <p>B.S. Computer Science, San Francisco State University (Expected 2026)</p>
+        </div>
+
+        <div class="resume-section">
+          <h3>SKILLS</h3>
+          <div class="skills-grid">
+            <p>• JavaScript / TypeScript</p>
+            <p>• React</p>
+            <p>• Node.js</p>
+            <p>• Python</p>
+            <p>• SQL / NoSQL Databases</p>
+            <p>• Git / GitHub</p>
+            <p>• REST APIs</p>
+            <p>• Agile Methodologies</p>
+          </div>
+        </div>
+
+        <div class="resume-section">
+          <h3>PROJECTS</h3>
+          <p>E-Commerce Platform — Built full-stack web app with React and Node.js</p>
+          <p>Mobile Task Manager — Developed iOS app using Swift and SwiftUI</p>
+          <p>Data Analytics Dashboard — Created visualization tool using Python and D3.js</p>
+        </div>
+
+        <div class="resume-section">
+          <h3>EXPERIENCE</h3>
+          <div class="experience-item">
+            <p class="job-title">Software Engineering Intern</p>
+            <p class="job-meta">Tech Startup Inc. | Summer 2025</p>
+            <p class="job-desc">Developed and maintained web applications using React and Node.js. Collaborated with team of 5 engineers on agile development projects.</p>
+          </div>
+          <div class="experience-item">
+            <p class="job-title">Student Developer</p>
+            <p class="job-meta">SFSU Computer Science Department | 2024–2025</p>
+            <p class="job-desc">Built internal tools for faculty and students. Provided technical support and training to department staff.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="resume-actions">
+        <button class="action-btn secondary" onclick="alert('Edit mode activated')">Edit</button>
+        <button class="action-btn secondary" onclick="alert('Resume downloaded as PDF')">Download</button>
+        <button class="action-btn primary" onclick="alert('Resume saved to your profile')">Save</button>
+        <button class="action-btn primary" onclick="generateResumeFromSelectedJob()">Generate Resume</button>
+      </div>
+      
+      <label for="jobSelect">Target Job</label>
+
+      <select id="jobSelect">
+        <% if (jobs && jobs.length > 0) { %>
+          <% jobs.forEach(job => { %>
+            <option value="<%= job.job_id %>">
+              <%= job.company_name %> — <%= job.job_title %> (<%= job.location %>)
+            </option>
+          <% }) %>
+        <% } else { %>
+          <option value="">No jobs available</option>
+        <% } %>
+      </select>
+
+      <button class="action-btn primary" onclick="generateResumeFromSelectedJob()">
+        Generate AI Resume
+      </button>
+
+      <div class="panel-card">
+        <h2>Resume Preview</h2>
+
+        <!-- existing resume content -->
+         <div id="resume-status" style="margin-top:12px;"></div>
+
+        <div id="resume-template" style="margin-top:20px; border:1px solid #ccc; padding:10px;">
+
+          <div class="resume-name">
+            <h1 id="resume-name">JOHN DOE</h1>
+            <p id="resume-contact">john.doe@sfsu.edu | (415) 555-0123</p>
+          </div>
+
+          <div class="resume-section">
+            <h3>EDUCATION</h3>
+            <p id="resume-education">
+              B.S. Computer Science, San Francisco State University (Expected 2026)
+            </p>
+          </div>
+
+          <div class="resume-section">
+            <h3>SKILLS</h3>
+            <div class="skills-grid" id="resume-skills">
+              <p>• JavaScript / TypeScript</p>
+              <p>• React</p>
+              <p>• Node.js</p>
+              <p>• Python</p>
+              <p>• SQL / NoSQL Databases</p>
+              <p>• Git / GitHub</p>
+              <p>• REST APIs</p>
+              <p>• Agile Methodologies</p>
+            </div>
+          </div>
+
+          <div class="resume-section">
+            <h3>PROJECTS</h3>
+            <div id="resume-projects">
+              <p>E-Commerce Platform — Built full-stack web app with React and Node.js</p>
+              <p>Mobile Task Manager — Developed iOS app using Swift and SwiftUI</p>
+              <p>Data Analytics Dashboard — Created visualization tool using Python and D3.js</p>
+            </div>
+          </div>
+
+          <div class="resume-section">
+            <h3>EXPERIENCE</h3>
+            <div id="resume-experience">
+              <div class="experience-item">
+                <p class="job-title">Software Engineering Intern</p>
+                <p class="job-meta">Tech Startup Inc. | Summer 2025</p>
+                <p class="job-desc">
+                  Developed and maintained web applications using React and Node.js.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+  function navigate(page) {
+    window.location.href = page;
+  }
+</script>
+<script>
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+
+<script>
+  async function generateResume(jobId) {
+    const status = document.getElementById("resume-status");
+
+    if (status) {
+      status.innerText = "Generating resume content...";
+    }
+
+    try {
+      
+      const response = await fetch("/api/resume/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ jobId })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to generate resume.");
+      }
+
+      const resume = data.resume;
+
+      document.getElementById("resume-name").textContent = resume.name || "Student Name";
+      document.getElementById("resume-contact").textContent = resume.contact || "";
+      document.getElementById("resume-education").textContent = resume.education || "";
+
+      document.getElementById("resume-skills").innerHTML =
+        (resume.skills || [])
+          .map(skill => `<p>• ${escapeHtml(skill)}</p>`)
+          .join("");
+
+      document.getElementById("resume-projects").innerHTML =
+        (resume.projects || [])
+          .map(project => `<p>${escapeHtml(project)}</p>`)
+          .join("");
+
+      document.getElementById("resume-experience").innerHTML =
+        (resume.experience || [])
+          .map(exp => `
+            <div class="experience-item">
+              <p class="job-title">${escapeHtml(exp.title || "")}</p>
+              <p class="job-meta">${escapeHtml(exp.meta || "")}</p>
+              ${(exp.bullets || [])
+                .map(bullet => `<p class="job-desc">• ${escapeHtml(bullet)}</p>`)
+                .join("")}
+            </div>
+          `)
+          .join("");
+
+      if (status) {
+        status.innerText = "Resume generated successfully.";
+      }
+
+    } catch (error) {
+      console.error("Generate resume error:", error);
+
+      if (status) {
+        status.innerText = "Error generating resume.";
+      }
+    }
+  }
+</script>
+
+<script>
+  function generateResumeFromSelectedJob() {
+    const select = document.getElementById("jobSelect");
+    const selectedJobId = select.value;
+
+    if (!selectedJobId) {
+      alert("Please select a job first.");
+      return;
+    }
+
+    generateResume(Number(selectedJobId));
+  }
+</script>
+
+
+</body>
+</html>

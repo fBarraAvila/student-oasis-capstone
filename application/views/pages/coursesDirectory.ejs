@@ -1,0 +1,351 @@
+<!-- COURSES PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Courses</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/resources+course.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css">
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p id="user-email"><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p id="user-email"><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item active">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <h1>SFSU Course Directory</h1>
+
+  <div class="search-bar">
+    <!-- Search input used for filtering courses -->
+  <input id="searchInput" type="text" placeholder="Search courses...">
+  <button id="searchBtn">Search</button>
+  </div>
+
+  <div class="filters">
+    <input id="courseCodeFilter" type="text" placeholder="Course Code">
+
+  <!-- DEPARTMENT FILTER -->
+  <select id="deptFilter">
+    <option value="all">All Departments</option>
+    <option value="CSC">CSC</option>
+    <option value="MATH">MATH</option>
+  </select>
+
+  <!-- PROFESSOR FILTER -->
+  <select id="profFilter">
+    <option value="all">All Professors</option>
+    <option value="Dr. Smith">Dr. Smith</option>
+    <option value="Dr. Lee">Dr. Lee</option>
+    <option value="Dr. Villar">Dr. Villar</option>
+    <option value="Dr. Kim">Dr. Kim</option>
+    <option value="Dr. Nguyen">Dr. Nguyen</option>
+    <option value="Dr. Brown">Dr. Brown</option>
+    <option value="Dr. Clark">Dr. Clark</option>
+    <option value="Dr. Davis">Dr. Davis</option>
+    <option value="Dr. Wilson">Dr. Wilson</option>
+    </select>
+  </div>
+
+  <table class="course-table">
+    <tr>
+      <th>Code</th>
+      <th>Title</th>
+      <th>Time</th>
+      <th>Professor</th>
+      <th>Location</th>
+      <th>Action</th>
+    </tr>
+    <tr>
+      <td>CSC 648</td>
+      <td>Software Engineering</td>
+      <td>Tues 6PM-8:45PM</td>
+      <td>Dr. Villar</td>
+      <td>Zoom</td>
+      <td><button class="status-btn">Pin</button></td>
+    </tr>
+    <tr>
+  <td>CSC 413</td>
+  <td>Software Development</td>
+  <td>Thu 6:00PM-8:00PM</td>
+  <td>Dr. Villar</td>
+  <td>Zoom</td>
+  <td><button class="status-btn">Pin</button></td>
+</tr>
+
+<tr>
+  <td>CSC 415</td>
+  <td>Operating Systems</td>
+  <td>Fri 2:00PM-3:30PM</td>
+  <td>Dr. Kim</td>
+  <td>SCI 300</td>
+  <td><button class="status-btn">Pin</button></td>
+</tr>
+
+<!---------------------MATH COURSES ----------------------->
+
+<tr>
+  <td>MATH 226</td>
+  <td>Calculus I</td>
+  <td>Mon 11:00AM-12:15PM</td>
+  <td>Dr. Nguyen</td>
+  <td>SCI 120</td>
+  <td><button class="status-btn">Pin</button></td>
+</tr>
+
+<tr>
+  <td>MATH 227</td>
+  <td>Calculus II</td>
+  <td>Wed 9:00AM-10:15AM</td>
+  <td>Dr. Brown</td>
+  <td>SCI 121</td>
+  <td><button class="status-btn">Pin</button></td>
+</tr>
+
+<tr>
+  <td>MATH 228</td>
+  <td>Calculus III</td>
+  <td>Fri 10:00AM-11:15AM</td>
+  <td>Dr. Clark</td>
+  <td>SCI 122</td>
+  <td><button class="status-btn">Pin</button></td>
+</tr>
+
+<tr>
+  <td>MATH 260</td>
+  <td>Linear Algebra</td>
+  <td>Tue 1:00PM-2:15PM</td>
+  <td>Dr. Davis</td>
+  <td>SCI 210</td>
+  <td><button class="status-btn">Pin</button></td>
+</tr>
+
+<tr>
+  <td>MATH 324</td>
+  <td>Probability & Statistics</td>
+  <td>Thu 2:00PM-3:15PM</td>
+  <td>Dr. Wilson</td>
+  <td>SCI 215</td>
+  <td><button class="status-btn">Pin</button></td>
+</tr>
+
+  </table>
+</div>
+
+<script>
+  function navigate(page) {
+    window.location.href = page;
+  }
+
+  // Handle Pin button clicks so it's able to function
+  let courses = JSON.parse(localStorage.getItem("pinnedCourses")) || [];
+
+  // loop through all buttons
+  document.querySelectorAll(".status-btn").forEach(button => {
+    const row = button.closest("tr");
+    const code = row.children[0].innerText;
+
+    // set initial state (if already pinned)
+    if (courses.some(c => c.code === code)) {
+      button.innerText = "Pinned";
+      button.style.background = "#4a90e2";
+    }
+
+    // click behavior on pin button
+    button.addEventListener("click", function () {
+      const row = this.closest("tr");
+
+      const code = row.children[0].innerText;
+      const title = row.children[1].innerText;
+      const timeText = row.children[2].innerText;
+      const professor = row.children[3].innerText;
+      const location = row.children[4].innerText;
+
+      const parsed = parseCourseTime(timeText);
+
+      const existingIndex = courses.findIndex(c => c.code === code);
+
+      // UNPIN
+      if (existingIndex !== -1) {
+        courses.splice(existingIndex, 1);
+        localStorage.setItem("pinnedCourses", JSON.stringify(courses));
+
+        this.innerText = "Pin";
+        this.style.background = "#333";
+        return;
+      }
+
+      // PIN cell format
+      const newCourse = {
+        code,
+        title,
+        day: parsed.day,
+        startTime: parsed.start,
+        endTime: parsed.end,
+        professor,
+        location
+      };
+
+      courses.push(newCourse);
+      localStorage.setItem("pinnedCourses", JSON.stringify(courses));
+
+      this.innerText = "Pinned";
+      this.style.background = "#4a90e2";
+    });
+  });
+
+  function parseCourseTime(text) {
+    const parts = text.split(" ");
+    const dayMap = { Mon:"Mon", Tues:"Tue", Wed:"Wed", Thu:"Thu", Fri:"Fri" };
+
+    const day = dayMap[parts[0]];
+    const [start, end] = parts[1].split("-");
+
+    return {
+      day,
+      start: convertTo24(start),
+      end: convertTo24(end)
+    };
+  }
+
+  function convertTo24(timeStr) {
+    let time = timeStr.toUpperCase();
+    let isPM = time.includes("PM");
+
+    time = time.replace("AM","").replace("PM","");
+
+    let [h,m] = time.split(":");
+    h = parseInt(h);
+    m = m ? parseInt(m) : 0;
+
+    if (isPM && h !== 12) h += 12;
+    if (!isPM && h === 12) h = 0;
+
+    return `${h.toString().padStart(2,"0")}:${m.toString().padStart(2,"0")}`;
+  }
+
+// DROP DOWN BAR FILTER FUNCTION
+const courseCodeInput = document.getElementById("courseCodeFilter");
+const deptFilter = document.getElementById("deptFilter");
+const profFilter = document.getElementById("profFilter");
+
+// SEARCH BAR FUNCTION
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+
+// Get all table rows (skip header row)
+const tableRows = document.querySelectorAll(".course-table tr");
+
+// Run filter whenever user types or changes dropdown
+courseCodeInput.addEventListener("input", filterTable);
+deptFilter.addEventListener("change", filterTable);
+profFilter.addEventListener("change", filterTable);
+
+function filterTable() {
+  const codeValue = courseCodeInput.value.toLowerCase();
+  const deptValue = deptFilter.value;
+  const profValue = profFilter.value;
+
+  //search bar value
+  const searchValue = searchInput.value.toLowerCase();
+
+  tableRows.forEach((row, index) => {
+    if (index === 0) return; // skip header
+
+    const code = row.children[0].innerText;
+    const title = row.children[1].innerText;
+    const time = row.children[2].innerText;
+    const professor = row.children[3].innerText;
+    const location = row.children[4].innerText;
+
+    const dept = code.split(" ")[0];
+
+    let show = true;
+
+    // searches across multiple fields
+    if (
+      searchValue &&
+      !(
+        code.toLowerCase().includes(searchValue) ||
+        title.toLowerCase().includes(searchValue) ||
+        professor.toLowerCase().includes(searchValue) ||
+        location.toLowerCase().includes(searchValue)
+      )
+    ) {
+      show = false;
+    }
+
+    // COURSE CODE FILTER
+    if (codeValue && !code.toLowerCase().includes(codeValue)) {
+      show = false;
+    }
+    // DEPARTMENT FILTER
+    if (deptValue !== "all" && dept !== deptValue) {
+      show = false;
+    }
+    // PROFESSOR FILTER
+    if (profValue !== "all" && professor !== profValue) {
+      show = false;
+    }
+
+    row.style.display = show ? "" : "none";
+  });
+}
+
+// prevents errors if elements not found
+if (searchInput && searchBtn) {
+  searchInput.addEventListener("input", filterTable); // live search while typing
+  searchBtn.addEventListener("click", filterTable);   // search button click
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!-- JOB SEARCH PAGE -->
+ <!-- JOB SEARCH PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Search</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/jobSearch.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css">
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <p><strong>1@sfsu.edu</strong></p>
+      <p>SFSU Student</p>
+    </div>
+    <ul class="menu">
+      <li class="menu-item active">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="jobsearch-topbar">
+    <div>
+      <h1>Bay Area Job Search</h1>
+    </div>
+    <button class="view-kanban-btn" id="kanban-btn" onclick="navigate('kanbanBoard.html')" style="display:none;">
+      View Kanban (<span id="saved-count">0</span> saved)
+    </button>
+  </div>
+
+  <!-- SEARCH BAR -->
+  <div class="search-row">
+    <input type="text" id="search-input" placeholder="Search positions or companies..." oninput="filterJobs()">
+    <button onclick="filterJobs()">Search</button>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-row">
+    <label>
+      <input type="checkbox" id="bayarea-filter" checked onchange="filterJobs()">
+      San Francisco Bay Area Only
+    </label>
+  </div>
+
+  <!-- RESULTS -->
+  <p class="results-count" id="results-count">8 positions found</p>
+
+  <div class="job-list" id="job-list"></div>
+
+</div>
+
+<script>
+  function navigate(page) {
+    window.location.href = page;
+  }
+
+  const jobs = [
+    { id: "1", position: "Software Engineer",          company: "Google",    location: "Mountain View, CA",  skillMatch: 92 },
+    { id: "2", position: "Frontend Developer",         company: "Meta",      location: "Menlo Park, CA",     skillMatch: 88 },
+    { id: "3", position: "Full Stack Engineer",        company: "Salesforce",location: "San Francisco, CA",  skillMatch: 85 },
+    { id: "4", position: "Backend Engineer",           company: "Amazon",    location: "Palo Alto, CA",      skillMatch: 90 },
+    { id: "5", position: "iOS Developer",              company: "Apple",     location: "Cupertino, CA",      skillMatch: 78 },
+    { id: "6", position: "Data Engineer",              company: "LinkedIn",  location: "Sunnyvale, CA",      skillMatch: 82 },
+    { id: "7", position: "DevOps Engineer",            company: "GitHub",    location: "San Francisco, CA",  skillMatch: 75 },
+    { id: "8", position: "Machine Learning Engineer",  company: "OpenAI",   location: "San Francisco, CA",  skillMatch: 87 },
+  ];
+
+  const savedJobs = new Set();
+
+  function filterJobs() {
+    const query = document.getElementById("search-input").value.toLowerCase();
+    const filtered = jobs.filter(job =>
+      query === "" ||
+      job.position.toLowerCase().includes(query) ||
+      job.company.toLowerCase().includes(query)
+    );
+    renderJobs(filtered);
+  }
+
+  function renderJobs(list) {
+    document.getElementById("results-count").textContent =
+      `${list.length} position${list.length !== 1 ? "s" : ""} found`;
+
+    document.getElementById("job-list").innerHTML = list.map(job => {
+      const isSaved = savedJobs.has(job.id);
+      return `
+        <div class="job-card">
+          <div class="job-top">
+            <div class="job-info">
+              <h3>${job.position}</h3>
+              <p class="job-company">${job.company}</p>
+              <p class="job-location">${job.location}</p>
+            </div>
+            <div class="skill-match">Skill Match: ${job.skillMatch}%</div>
+          </div>
+          <div class="job-actions">
+            <button
+              class="save-btn ${isSaved ? 'saved' : ''}"
+              onclick="saveJob('${job.id}')"
+              id="save-${job.id}"
+              ${isSaved ? 'disabled' : ''}>
+              ${isSaved ? 'Application Saved' : 'Save Application'}
+            </button>
+            <button class="resume-btn" onclick="generateResume('${job.id}')">
+              Generate Resume
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function saveJob(id) {
+    savedJobs.add(id);
+    document.getElementById("saved-count").textContent = savedJobs.size;
+    document.getElementById("kanban-btn").style.display = "inline-block";
+
+    const btn = document.getElementById("save-" + id);
+    btn.textContent = "Application Saved";
+    btn.disabled = true;
+    btn.classList.add("saved");
+  }
+
+  function generateResume(id) {
+    const job = jobs.find(j => j.id === id);
+    sessionStorage.setItem("selectedJob", JSON.stringify(job));
+    navigate("resumeBuilder.html");
+  }
+
+  // Initial render
+  renderJobs(jobs);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Messages</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="/css/messages.css">
+  <link rel="stylesheet" href="/css/responsiveLayout.css">
+  <link rel="stylesheet" href="/css/topnav+sidebarLayout.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input
+        type="text"
+        name="keyword"
+        placeholder="Try searching Google, engineer, San Francisco..."
+        maxlength="40"
+      >
+      <button type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item" onclick="window.location.href='/resources'">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item active">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <h1>Messages</h1>
+
+  <div class="create-message">
+    <input
+          type="text"
+          id="message-user"
+          placeholder="Type a username..."
+          onkeydown="if(event.key === 'Enter') createMessage()"
+    >
+    <button id="user-btn" onclick="createMessage()" >Create</button>
+      
+
+  </div>
+
+  <% if (typeof error !== "undefined" && error) { %>
+    <p><%= error %></p>
+  <% } %>
+
+  <div class="messages-container">
+
+    <!-- LEFT: INBOX -->
+    <div class="inbox-panel">
+      <div class="inbox-header">
+        <h2>Inbox</h2>
+      </div>
+
+      <div class="thread-list">
+        <% if (typeof messageEntries !== "undefined" && messageEntries.length > 0) { %>
+          <% messageEntries.forEach((msg, index) => { %>
+            <div
+              class="thread <%= index === 0 ? 'active' : '' %>"
+              data-other-user-id="<%= msg.other_user_id %>"
+              onclick="selectThread(
+                <%= msg.other_user_id %>,
+                '<%= (msg.other_username || msg.other_email || 'Unknown User').replace(/'/g, "\\'") %>',
+                '<%= (msg.other_email || '').replace(/'/g, "\\'") %>',
+                this
+              )"
+            >
+              <div class="thread-top">
+                <span class="thread-name <%= msg.is_read ? '' : 'unread' %>">
+                  <%= msg.other_username || msg.other_email || 'Unknown User' %>
+                </span>
+                <span class="thread-time">
+                  <%= new Date(msg.created_at).toLocaleString() %>
+                </span>
+              </div>
+
+              <div class="thread-role">
+                <%= msg.other_email || 'No email available' %>
+              </div>
+
+              <p class="thread-preview">
+                <%= msg.subject || '(No Subject)' %> -
+                <%= msg.message_body ? msg.message_body.substring(0, 80) : '' %>
+              </p>
+
+              <% if (!msg.is_read && Number(msg.receiver_id) === Number(user.id)) { %>
+                <span class="new-badge">New</span>
+              <% } %>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p>No messages found.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- RIGHT: CONVERSATION -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <h2 id="chat-name">Select a conversation</h2>
+        <p id="chat-role">Choose a thread from the inbox to view messages.</p>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <p>Select a message thread to view the conversation.</p>
+      </div>
+
+      <div class="chat-input">
+        <input
+          type="text"
+          id="message-input"
+          placeholder="Type a message..."
+          onkeydown="if(event.key === 'Enter') sendMessage()"
+          
+        >
+        <button id="send-btn" onclick="sendMessage()" disabled>Send</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Logged-in user from session
+  const currentUser = <%- JSON.stringify(user || null) %>;
+
+  // Currently selected conversation partner
+  let selectedOtherUserId = null;
+  let selectedDisplayName = "";
+  let selectedDisplayEmail = "";
+
+  // Used for polling
+  let conversationPoller = null;
+  let lastRenderedConversationJson = "";
+
+  // ------------------------------------------
+  // Escape HTML to avoid XSS in rendered chat
+  // ------------------------------------------
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
+
+  // ------------------------------------------
+  // Highlight selected thread in the inbox
+  // ------------------------------------------
+  function setActiveThread(clickedThread) {
+    document.querySelectorAll(".thread").forEach(thread => {
+      thread.classList.remove("active");
+    });
+
+    if (clickedThread) {
+      clickedThread.classList.add("active");
+    }
+  }
+
+  // ------------------------------------------
+  // Render conversation messages on right side
+  // ------------------------------------------
+  function renderConversation(messages) {
+
+    const container = document.getElementById("chat-messages");
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      container.innerHTML = "<p>No messages in this conversation yet.</p>";
+      return;
+    }
+
+    container.innerHTML = messages.map(msg => {
+      const isMe = Number(msg.sender_id) === Number(currentUser.id);
+
+      return `
+        <div class="message ${isMe ? "me" : "them"}">
+          <div class="bubble">
+            ${msg.subject ? `<p><strong>${escapeHtml(msg.subject)}</strong></p>` : ""}
+            <p>${escapeHtml(msg.message_body)}</p>
+            <span class="msg-time">${new Date(msg.created_at).toLocaleString()}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ------------------------------------------
+  // Load conversation from backend
+  // ------------------------------------------
+  async function loadConversation(otherUserId) {
+    if (!otherUserId) {
+      console.error("No otherUserId provided to loadConversation");
+      document.getElementById("chat-messages").innerHTML =
+        "<p>Could not load conversation: missing user ID.</p>";
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/messages/conversation/${otherUserId}`);
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || "Failed to load conversation.");
+      }
+
+      // renderConversation(data.conversationEntries || []);
+      const messages = data.conversationEntries || [];
+      lastRenderedConversationJson = JSON.stringify(messages);
+      renderConversation(messages);
+
+    } catch (error) {
+      console.error("Conversation load error:", error);
+      document.getElementById("chat-messages").innerHTML =
+        "<p>Could not load conversation.</p>";
+    }
+  }
+
+  // ------------------------------------------
+  // Select thread from inbox
+  // ------------------------------------------
+  function selectThread(otherUserId, displayName, displayEmail, clickedThread) {
+
+    selectedOtherUserId = otherUserId;
+    selectedDisplayName = displayName || "Conversation";
+    selectedDisplayEmail = displayEmail || "";
+
+    document.getElementById("chat-name").textContent = selectedDisplayName;
+    document.getElementById("chat-role").textContent = selectedDisplayEmail;
+
+    document.getElementById("message-input").disabled = false;
+    document.getElementById("send-btn").disabled = false;
+
+    setActiveThread(clickedThread);
+    loadConversation(otherUserId);
+    startConversationPolling();
+  }
+
+  // ------------------------------------------
+  // Create a new message through backend
+  // ------------------------------------------
+  async function createMessage() {
+    const usernameInput = document.getElementById("message-user");
+    const messageInput = document.getElementById("message-input");
+
+    const username = usernameInput.value.trim();
+
+
+    // make sure user creating message is logged in
+    if(!currentUser || !currentUser.id){
+      alert("You must log in first!");
+      return;
+    }
+
+    // make sure the user we are send message to exists
+    if(!username){
+      alert("Please enter a username.");
+      return;
+    }
+
+
+    try {
+      const lookupResponse = await fetch(`/api/users/by-username/${encodeURIComponent(username)}`);
+      const lookupData = await lookupResponse.json();
+
+      if (!lookupResponse.ok || !lookupData.success) {
+        throw new Error(lookupData.message || "User not found.");
+      }
+
+      const foundUser = lookupData.user || lookupData.foundUser || lookupData.profileEntries;
+
+      if (!foundUser || !foundUser.id) {
+        throw new Error("User lookup did not return a valid user.");
+      }
+
+      if (Number(foundUser.id) === Number(currentUser.id)) {
+        alert("You cannot message yourself.");
+        return;
+      }
+
+      selectedOtherUserId = foundUser.id;
+      selectedDisplayName = foundUser.username;
+      selectedDisplayEmail = foundUser.email;
+
+      document.getElementById("chat-name").textContent = foundUser.username;
+      document.getElementById("chat-role").textContent = foundUser.email;
+      document.getElementById("message-input").disabled = false;
+      document.getElementById("send-btn").disabled = false;
+
+      await loadConversation(selectedOtherUserId);
+      startConversationPolling();
+
+      messageInput.focus();
+    } catch (error) {
+      console.error("Create message error:", error);
+      alert(error.message || "Could not create conversation.");
+    }
+  }
+
+  // ------------------------------------------
+  // Send a new message through backend
+  // ------------------------------------------
+  async function sendMessage() {
+    const input = document.getElementById("message-input");
+    const messageBody = input.value.trim();
+
+    // Make sure user is logged in
+    if (!currentUser || !currentUser.id) {
+      alert("You must be logged in.");
+      return;
+    }
+
+    // Make sure a conversation is selected
+    if (!selectedOtherUserId) {
+      alert("Please select a conversation first.");
+      return;
+    }
+
+    // Prevent empty messages
+    if (!messageBody) {
+      return;
+    }
+
+    try {
+      const payload = {
+        receiverId: Number(selectedOtherUserId),
+        subject: "",
+        messageBody: messageBody
+      };
+
+      const response = await fetch("/api/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      console.log("Send message response:", data);
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to send message.");
+      }
+
+      // Clear input after successful send
+      input.value = "";
+
+      // Reload current conversation so new message appears immediately
+      await loadConversation(selectedOtherUserId);
+    } catch (error) {
+      console.error("Send message error:", error);
+      alert("Could not send message.");
+    }
+  }
+
+  // ------------------------------------------
+  // Auto-select first inbox thread on page load
+  // ------------------------------------------
+  document.addEventListener("DOMContentLoaded", () => {
+    const firstThread = document.querySelector(".thread");
+    if (firstThread) {
+      const otherUserId = firstThread.getAttribute("data-other-user-id");
+      const nameEl = firstThread.querySelector(".thread-name");
+      const roleEl = firstThread.querySelector(".thread-role");
+
+      selectThread(
+        otherUserId,
+        nameEl ? nameEl.textContent.trim() : "Conversation",
+        roleEl ? roleEl.textContent.trim() : "",
+        firstThread
+      );
+    }
+  });
+
+  // ------------------------------------------
+  // Start polling when a thread is selected
+  // ------------------------------------------
+  function startConversationPolling() {
+    // Prevent multiple polling loops
+    if (conversationPoller) {
+      clearInterval(conversationPoller);
+    }
+
+    conversationPoller = setInterval(async () => {
+      if (!selectedOtherUserId) return;
+
+      try {
+        const response = await fetch(`/api/messages/conversation/${selectedOtherUserId}`);
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Failed to refresh conversation.");
+        }
+
+        // Adjust this line if your backend currently returns messageEntries instead
+        const messages = data.conversationEntries || data.messageEntries || [];
+
+        // Only re-render if conversation data actually changed
+        const nextJson = JSON.stringify(messages);
+        if (nextJson !== lastRenderedConversationJson) {
+          lastRenderedConversationJson = nextJson;
+          renderConversation(messages);
+        }
+      } catch (error) {
+        console.error("Polling error:", error);
+      }
+    }, 3000); // every 3 seconds
+  }
+
+
+  // ------------------------------------------
+  // Stop polling when a thread is selected
+  // ------------------------------------------
+  function stopConversationPolling() {
+    if (conversationPoller) {
+      clearInterval(conversationPoller);
+      conversationPoller = null;
+    }
+  }
+
+  window.addEventListener("beforeunload", () => {
+    stopConversationPolling();
+  });
+
+</script>
+
+</body>
+</html>

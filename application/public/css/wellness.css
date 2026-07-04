@@ -1,0 +1,40 @@
+/* WELLNESS PAGE */
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #121212;
+  color: white;
+}
+
+/* MAIN */
+.main {
+  margin-left: 220px;
+  margin-top: 80px;
+  padding: 20px;
+}
+
+/* CARD */
+.card {
+  background: #1e1e1e;
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 600px;
+}
+
+/* OPTIONS */
+.option {
+  display: flex;
+  gap: 10px;
+  border: 1px solid #333;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+/* BUTTON */
+.primary-btn {
+  margin-top: 20px;
+  padding: 10px;
+  background: #4da6ff;
+  border: none;
+  color: white;
+}

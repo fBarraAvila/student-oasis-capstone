@@ -1,0 +1,161 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #e0e0e0;
+}
+
+.main {
+  margin-left: 220px;
+  margin-top: 60px;
+  padding: 20px;
+  background: #121212;
+  min-height: 100vh;
+}
+
+/* TOP BAR */
+.kanban-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+}
+
+.kanban-topbar h1 {
+  margin: 0;
+  color: white;
+}
+
+.kanban-subtitle {
+  margin: 4px 0 0;
+  color: #888;
+  font-size: 14px;
+}
+
+.search-jobs-btn {
+  background: #4da6ff;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.search-jobs-btn:hover {
+  background: #3399ff;
+}
+
+/* BOARD */
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* COLUMN */
+.kanban-column {
+  background: #1e1e1e;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+  min-height: 400px;
+}
+
+.column-header {
+  background: #2a2a2a;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-bottom: 1px solid #333;
+}
+
+.column-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: white;
+}
+
+.column-count {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #aaa;
+}
+
+/* CARDS CONTAINER */
+.cards-container {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 300px;
+}
+
+/* CARD */
+.kanban-card {
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 14px;
+  cursor: grab;
+}
+
+.kanban-card:active {
+  cursor: grabbing;
+  opacity: 0.8;
+}
+
+.kanban-card h3 {
+  margin: 0 0 6px;
+  color: white;
+  font-size: 1rem;
+}
+
+.kanban-card p {
+  margin: 0 0 4px;
+  color: #bbb;
+  font-size: 14px;
+}
+
+.applied-date {
+  color: #888 !important;
+  font-size: 13px !important;
+  margin-bottom: 10px !important;
+}
+
+/* VIEW DETAILS BUTTON */
+.view-btn {
+  width: 100%;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid #555;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.view-btn:hover {
+  background: #333;
+}
+
+/* DRAG OVER HIGHLIGHT */
+.kanban-column.drag-over {
+  outline: 2px dashed #4da6ff;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .kanban-board {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .kanban-board {
+    grid-template-columns: 1fr;
+  }
+}

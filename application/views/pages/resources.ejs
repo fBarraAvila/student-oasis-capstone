@@ -1,0 +1,314 @@
+<!-- RESOURCES PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resources</title>
+  <%- include('../partials/googleAnalytics') %>
+  <link rel="stylesheet" href="css/resources+course.css">
+  <link rel="stylesheet" href="css/responsiveLayout.css"> 
+  <link rel="stylesheet" href="css/topnav+sidebarLayout.css">  
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="/" class="logo">Student Oasis</a>
+  </div>
+  <div class="nav-center">
+    <form action="/search" method="GET" class="nav-search">
+      <input type="text" name="keyword" placeholder="Try searching Google, engineer, San Francisco..." maxlength="40">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="nav-right">
+    <% if (user) { %>
+      <a href="/logout" class="nav-btn login-btn">Logout</a>
+    <% } else { %>
+      <a href="/login" class="nav-btn login-btn">Login</a>
+      <a href="/register" class="nav-btn signup-btn">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- SIDEBAR  -->
+<div class="sidebar">
+  <div>
+    <div class="user-info">
+      <% if (user) { %>
+        <p id="user-email"><strong><%= user.email %></strong></p>
+        <p>SFSU Student</p>
+      <% } else { %>
+        <p id="user-email"><strong>Guest User</strong></p>
+        <p>Please log in</p>
+      <% } %>
+    </div>
+
+    <ul class="menu">
+      <li class="menu-item" onclick="window.location.href='/'">Dashboard</li>
+      <li class="menu-item active">Resources</li>
+      <li class="menu-item" onclick="window.location.href='/coursesDirectory'">Courses</li>
+      <li class="menu-item" onclick="window.location.href='/calendar'">Calendar</li>
+      <li class="menu-item" onclick="window.location.href='/kanbanBoard'">Career</li>
+      <li class="menu-item" onclick="window.location.href='/goalSetting'">Goals</li>
+      <li class="menu-item" onclick="window.location.href='/wellness'">Wellness</li>
+      <li class="menu-item" onclick="window.location.href='/messages'">Messages</li>
+      <li class="menu-item" onclick="window.location.href='/resumeBuilder'">Resume</li>
+      <li class="menu-item" onclick="window.location.href='/profile'">Profile</li>
+    </ul>
+  </div>
+
+  <div class="logout" onclick="window.location.href='/logout'">Logout</div>
+</div>
+
+<!--  MAIN  -->
+<div class="main">
+
+  <h1>Search Resources</h1>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search resources...">
+  </div>
+  <div class="filters">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="academic">Academic</option>
+      <option value="career">Career</option>
+      <option value="wellness">Wellness</option>
+    </select>
+
+    <label>
+      <input type="checkbox" id="aiFilter"> AI Only
+    </label>
+  </div>
+
+<!-- RESOUCES LISTS -->
+  <div id="resourceList">
+    <!-- CARD LIST 1 -->
+    <div class="card"
+          data-name="SFSU Academic Writing Center"
+          data-category="academic"
+          data-ai="false">
+
+        <div class="card-header">
+          <h3>SFSU Academic Writing Center</h3>
+          <span>Rating: 4.8/5</span>
+        </div>
+
+        <p>Free drop-in tutoring for writing assignments across all disciplines.</p>
+        <div>
+          <span class="tag">Writing</span>
+          <span class="tag">Tutoring</span>
+          <span class="tag">Academic</span>
+        </div>
+
+        <div class="save-resource-container">
+          <button class="save-resource-btn">Save Resource</button>
+        </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="card"
+         data-name="CS Tutoring Lab Thornton Hall"
+         data-category="academic"
+         data-ai="false">
+
+      <div class="card-header">
+        <h3>CS Tutoring Lab – Thornton Hall 331</h3>
+        <span>Rating: 4.6/5</span>
+      </div>
+
+      <p>Peer tutoring for Data Structures, Algorithms, and Software Engineering.</p>
+
+      <div>
+        <span class="tag">CS</span>
+        <span class="tag">Programming</span>
+        <span class="tag">Academic</span>
+      </div>
+      <div class="save-resource-container">
+          <button class="save-resource-btn">Save Resource</button>
+        </div>
+    </div>
+
+    <!-- CARD 3 (AI) -->
+    <div class="card"
+         data-name="AI Resume Builder"
+         data-category="career"
+         data-ai="true">
+
+      <div class="card-header">
+        <h3>Career Center AI Resume Builder</h3>
+        <span>Rating: 4.9/5</span>
+      </div>
+
+      <p>Upload coursework and generate job-specific resumes using AI.</p>
+
+      <div>
+        <span class="tag">Career</span>
+        <span class="tag">Resume</span>
+        <span class="tag">AI</span>
+      </div>
+      <div class="save-resource-container">
+          <button class="save-resource-btn">Save Resource</button>
+        </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="card"
+         data-name="Counseling Psychological Services"
+         data-category="wellness"
+         data-ai="false">
+
+      <div class="card-header">
+        <h3>Counseling & Psychological Services (CAPS)</h3>
+        <span>Rating: 4.7/5</span>
+      </div>
+
+      <p>Free confidential counseling, therapy sessions, and crisis support.</p>
+
+      <div>
+        <span class="tag">Mental Health</span>
+        <span class="tag">Wellness</span>
+      </div>
+      <div class="save-resource-container">
+          <button class="save-resource-btn">Save Resource</button>
+      </div>
+    </div>
+
+    <!-- CARD 5 (AI) -->
+    <div class="card"
+         data-name="AI Study Assistant"
+         data-category="academic"
+         data-ai="true">
+
+      <div class="card-header">
+        <h3>AI Study Assistant</h3>
+        <span>Rating: 4.8/5</span>
+      </div>
+
+      <p>Generate summaries, flashcards, and practice quizzes instantly.</p>
+
+      <div>
+        <span class="tag">Study</span>
+        <span class="tag">AI</span>
+        <span class="tag">Academic</span>
+      </div>
+        <div class="save-resource-container">
+          <button class="save-resource-btn">Save Resource</button>
+        </div>
+    </div>
+
+    <!-- CARD 6 -->
+    <div class="card"
+         data-name="Career Internship Hub"
+         data-category="career"
+         data-ai="false">
+
+      <div class="card-header">
+        <h3>Career Internship Hub</h3>
+        <span>Rating: 4.5/5</span>
+      </div>
+
+      <p>Find internships, job fairs, and networking opportunities.</p>
+
+      <div>
+        <span class="tag">Career</span>
+        <span class="tag">Internships</span>
+      </div>
+        <div class="save-resource-container">
+          <button class="save-resource-btn">Save Resource</button>
+        </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function navigate(page) {
+    window.location.href = page;
+  }
+
+  // FILTER FUNCTION
+  // Runs whenever user changes category, or checks AI checkbox
+  function filterResources() {
+    const searchText = document.getElementById("searchInput").value.toLowerCase();
+    const category = document.getElementById("categoryFilter").value;
+    const aiOnly = document.getElementById("aiFilter").checked;
+
+    const cards = document.querySelectorAll(".card");
+
+    cards.forEach(card => {
+      const name = card.dataset.name.toLowerCase();
+      const cardCategory = card.dataset.category;
+      const isAI = card.dataset.ai === "true";
+
+      // SEARCH MATCH WITH THE CARDS
+      const matchesSearch = name.includes(searchText);
+
+      // CATEGORY MATCH *
+      const matchesCategory = category === "all" || category === cardCategory;
+
+      // AI FILTER MATCH *
+      const matchesAI = !aiOnly || isAI;
+
+      // SHOW / HIDE
+      if (matchesSearch && matchesCategory && matchesAI) {
+        card.style.display = "block";
+      } else {
+        card.style.display = "none";
+      }
+    });
+  }
+
+  //Save resources
+  let savedResources =
+  JSON.parse(localStorage.getItem("savedResources")) || [];
+
+  document.querySelectorAll(".save-resource-btn")
+  .forEach(button => {
+  button.addEventListener("click", function() {
+    const card = this.closest(".card");
+    const title =
+      card.querySelector("h3").innerText;
+    const description =
+      card.querySelector("p").innerText;
+    const resource = {
+      title,
+      description
+    };
+
+    const alreadySaved =
+      savedResources.some(r => r.title === title);
+
+    if (alreadySaved) {
+      alert("Already saved");
+      return;
+    }
+
+    savedResources.push(resource);
+
+    localStorage.setItem(
+      "savedResources",
+      JSON.stringify(savedResources)
+    );
+
+    this.innerText = "Saved";
+    this.classList.add("saved");
+  });
+
+});
+
+  /* EVENT LISTENERS */
+  // Live typing search
+  document.getElementById("searchInput").addEventListener("input", filterResources);
+  // Dropdown change
+  document.getElementById("categoryFilter").addEventListener("change", filterResources);
+  // Checkbox toggle
+  document.getElementById("aiFilter").addEventListener("change", filterResources);
+</script>
+
+</body>
+</html>
